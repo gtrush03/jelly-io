@@ -546,12 +546,25 @@ footer .links a:hover{color:var(--accent)}
     runEnded = false;
     initPellets();
     initBots();
+    const px = W/2 + rand(-200,200);
+    const py = H/2 + rand(-200,200);
+    // push bots away from player spawn so we don't die on frame 1
+    for(const b of bots){
+      const dx = b.x - px, dy = b.y - py;
+      const d = Math.hypot(dx,dy);
+      if(d < 600){
+        const ang = Math.atan2(dy||0.01, dx||0.01);
+        b.x = Math.max(40, Math.min(W-40, px + Math.cos(ang)*700));
+        b.y = Math.max(40, Math.min(H-40, py + Math.sin(ang)*700));
+      }
+    }
     player = {
-      x: W/2 + rand(-200,200), y: H/2 + rand(-200,200),
+      x: px, y: py,
       vx: 0, vy: 0, mass: 10,
       c: ['#ffb7e3','#ff5cc8','#6d316d'],
       name: name || 'anon-blob',
       isPlayer: true, alive: true, phase: 0,
+      invuln: 2.2, // 2.2s of spawn invulnerability
     };
     camera.x = player.x; camera.y = player.y;
   }
@@ -691,6 +704,7 @@ footer .links a:hover{color:var(--accent)}
 
   function tickPlayer(dt){
     if(!player.alive) return;
+    if(player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
     const dx = mouse.x - player.x, dy = mouse.y - player.y;
     const d = Math.hypot(dx,dy) || 1;
     const speed = 220 / (1 + player.mass*0.012);
@@ -728,7 +742,7 @@ footer .links a:hover{color:var(--accent)}
         const myR = radius(b.mass);
         // threat?
         let threat = null, threatD = Infinity;
-        if(player && player.alive){
+        if(player && player.alive && !(player.invuln > 0)){
           const dd = dist2(b, player);
           if(player.mass > b.mass*1.15 && dd < 380*380) { threat = player; threatD = dd; }
         }
@@ -743,7 +757,7 @@ footer .links a:hover{color:var(--accent)}
         } else {
           // prey?
           let prey = null, preyD = Infinity;
-          if(player && player.alive){
+          if(player && player.alive && !(player.invuln > 0)){
             const dd = dist2(b, player);
             if(b.mass > player.mass*1.15 && dd < preyD){ prey = player; preyD = dd; }
           }
@@ -811,6 +825,8 @@ footer .links a:hover{color:var(--accent)}
         const d = Math.hypot(dx,dy);
         const bR = radius(b.mass);
         if(d < aR - bR*0.5){
+          // spawn invulnerability for player
+          if(b.isPlayer && b.invuln > 0) continue;
           // a eats b
           a.mass += b.mass*0.85;
           b.alive = false;
@@ -884,6 +900,16 @@ footer .links a:hover{color:var(--accent)}
     ctx.beginPath();
     ctx.ellipse(sx - aR*0.35, sy - aR*0.4, aR*0.22, aR*0.16, -0.3, 0, Math.PI*2);
     ctx.fill();
+
+    // spawn shield ring
+    if(o.isPlayer && o.invuln > 0){
+      const t = performance.now()/300;
+      ctx.strokeStyle = `rgba(92,229,255,${0.45 + 0.35*Math.sin(t)})`;
+      ctx.lineWidth = Math.max(2, aR*0.08);
+      ctx.setLineDash([aR*0.4, aR*0.2]);
+      ctx.beginPath(); ctx.arc(sx, sy, aR*1.25, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     // name + mass
     if(aR > 14){
