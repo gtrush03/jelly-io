@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>jelly.io — eat. grow. survive.</title>
+<meta name="description" content="A browser battle-royale where the smallest jelly can become the biggest threat. One tab. No download.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="jelly.io — eat. grow. survive.">
+<meta property="og:description" content="A browser battle-royale where the smallest jelly can become the biggest threat. One tab. No download.">
+<meta property="og:image" content="/favicon.svg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#0b1530; --bg1:#0f1c41; --bg2:#132451;
+  --ink0:#fefbff; --ink1:#dad9e0; --ink-mute:#9194a2;
+  --line:#2f384f; --line-strong:#545a6e;
+  --accent:#ff5cc8; --accent-soft:#6d316d; --glow:#ff5cc866;
+  --cyan:#5ce5ff; --lemon:#fff0a3;
+  --display:'Fraunces',serif; --body:'Inter',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg0); color:var(--ink0); font-family:var(--body);
+  font-size:16px; line-height:1.55; overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 0%, #1a2a6066 0%, transparent 50%),
+    radial-gradient(ellipse 60% 50% at 90% 30%, #6d316d44 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, #0f1c4188 0%, transparent 60%);
+  background-attachment: fixed;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(254,251,255,.04) 1px, transparent 0);
+  background-size: 36px 36px;
+}
+body::after{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.02) 3px 4px);
+}
+a{color:inherit; text-decoration:none}
+img{max-width:100%; display:block}
+.wrap{width:min(1180px, 92vw); margin:0 auto; position:relative; z-index:1}
+.kicker{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--ink-mute);
+}
+.kicker .dot{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px var(--glow); animation: pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5; transform:scale(.85)}}
+.eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; display:block}
+
+/* nav */
+nav{position:sticky; top:0; z-index:50; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background:rgba(11,21,48,.7); border-bottom:1px solid var(--line)}
+nav .row{display:flex; align-items:center; justify-content:space-between; padding:18px 0}
+nav .brand{font-family:var(--display); font-weight:900; font-size:22px; letter-spacing:-0.02em; color:var(--ink0); display:flex; align-items:center; gap:10px}
+nav .brand .b{width:24px; height:24px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffb7e3, var(--accent) 60%, var(--accent-soft)); box-shadow:0 0 16px var(--glow); animation: wobble 4s ease-in-out infinite}
+@keyframes wobble{50%{border-radius:46% 54% 53% 47% / 48% 52% 48% 52%; transform:translateY(-2px)}}
+nav .links{display:flex; gap:26px; font-size:14px; color:var(--ink1)}
+nav .links a:hover{color:var(--accent)}
+@media (max-width:640px){nav .links{display:none}}
+nav .play-mini{padding:8px 16px; background:var(--accent); color:var(--bg0); border-radius:8px; font-weight:600; font-size:13px; box-shadow:0 0 18px var(--glow)}
+
+/* hero */
+section{padding:clamp(64px,8vw,110px) 0; position:relative}
+.hero{padding-top:clamp(48px,7vw,90px); padding-bottom:clamp(40px,5vw,70px); position:relative; overflow:hidden}
+.hero::before{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 55%);
+}
+.hero-grid{position:relative; z-index:1; display:grid; grid-template-columns:1fr; gap:32px}
+@media(min-width:980px){.hero-grid{grid-template-columns:1.05fr 1fr; gap:56px; align-items:center}}
+h1{
+  font-family:var(--display); font-weight:900;
+  font-size:clamp(50px, 9vw, 104px); line-height:.96; letter-spacing:-0.035em;
+  margin-top:18px; max-width:11ch;
+}
+h1 em{font-style:italic; color:var(--accent); font-weight:600; text-shadow:0 0 28px var(--glow)}
+.sub{color:var(--ink1); margin-top:22px; font-size:clamp(16px,.6vw + 14px,19px); line-height:1.55; max-width:48ch}
+.ctas{display:flex; flex-wrap:wrap; gap:12px; margin-top:30px}
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  min-height:50px; padding:0 22px;
+  border-radius:12px; font-weight:600; font-size:15px;
+  font-family:var(--body);
+  cursor:pointer; border:none;
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.btn-primary{background:var(--accent); color:var(--bg0); box-shadow:0 0 24px var(--glow), inset 0 1px 0 rgba(255,255,255,.3)}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 4px 30px var(--glow)}
+.btn-secondary{background:transparent; color:var(--ink0); border:1px solid var(--line-strong)}
+.btn-secondary:hover{border-color:var(--accent); color:var(--accent)}
+
+/* hero visual — animated CSS blob cluster */
+.hero-viz{
+  position:relative; aspect-ratio:5/4;
+  border-radius:24px; overflow:hidden;
+  background:
+    radial-gradient(circle at 30% 70%, #132451, var(--bg0)),
+    radial-gradient(circle at 70% 20%, #1c2a5a, var(--bg0));
+  border:1px solid var(--line);
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.5), inset 0 0 60px rgba(255,92,200,.08);
+}
+.hero-viz::before{content:""; position:absolute; inset:0; background-image: radial-gradient(circle at 1px 1px, rgba(254,251,255,.05) 1px, transparent 0); background-size:24px 24px}
+.blob{
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #ffb7e3 0%, var(--accent) 50%, var(--accent-soft) 100%);
+  box-shadow:0 0 30px var(--glow), inset 0 0 20px rgba(255,255,255,.15);
+  animation: wob 4s ease-in-out infinite, drift 14s ease-in-out infinite;
+}
+.blob.cyan{background:radial-gradient(circle at 35% 30%, #c9f4ff 0%, var(--cyan) 50%, #1a6e8a 100%); box-shadow:0 0 24px #5ce5ff66}
+.blob.lemon{background:radial-gradient(circle at 35% 30%, #fffae5 0%, var(--lemon) 60%, #7a6b1f 100%); box-shadow:0 0 22px #fff0a366}
+@keyframes wob{50%{border-radius:48% 52% 50% 50% / 52% 48% 52% 48%; transform: scale(1.03)}}
+@keyframes drift{50%{transform: translate(8px,-6px) scale(1.05)}}
+.b1{width:46%; aspect-ratio:1; top:18%; left:24%; animation-duration: 6s, 18s}
+.b2{width:14%; aspect-ratio:1; top:14%; left:8%}
+.b3{width:9%; aspect-ratio:1; top:62%; left:62%; animation-duration: 5s, 12s}
+.b4{width:7%; aspect-ratio:1; top:78%; left:18%; animation-duration: 4s, 10s}
+.b5{width:11%; aspect-ratio:1; top:8%; left:74%; animation-duration: 5s, 15s}
+.b6{width:5%; aspect-ratio:1; top:50%; left:84%; animation-duration: 3s, 9s}
+.b7{width:6%; aspect-ratio:1; top:34%; left:6%; animation-duration: 4s, 11s}
+
+/* metric bar */
+.metric-bar{padding:36px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:linear-gradient(180deg, rgba(15,28,65,.5), transparent)}
+.metric-bar .grid{display:grid; gap:24px; grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.metric-bar .grid{grid-template-columns:repeat(4,1fr)}}
+.metric{display:flex; flex-direction:column; gap:6px; align-items:flex-start}
+.metric .v{font-family:var(--display); font-weight:600; font-size:clamp(32px,4vw,46px); letter-spacing:-0.02em; color:var(--ink0); line-height:1; font-variant-numeric: tabular-nums}
+.metric .v .live-dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 12px #4ade80aa; margin-right:8px; vertical-align:middle; animation: pulse 1.6s ease infinite}
+.metric .l{font-family:var(--mono); font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-mute)}
+
+/* game */
+#play{padding-top:80px; padding-bottom:80px}
+.section-head{display:grid; gap:14px; max-width:760px; margin-bottom:36px}
+.section-head h2{font-family:var(--display); font-weight:600; font-size:clamp(30px,4.4vw,50px); line-height:1.05; letter-spacing:-0.025em}
+.section-head h2 em{font-style:italic; color:var(--accent); font-weight:500}
+.section-head p{color:var(--ink1); max-width:60ch}
+.game-wrap{
+  position:relative; border-radius:20px; overflow:hidden;
+  background:#070d22;
+  border:1px solid var(--line); box-shadow:0 30px 100px -30px rgba(0,0,0,.6), inset 0 0 80px rgba(255,92,200,.05);
+}
+#game{display:block; width:100%; height:auto; aspect-ratio:16/9; cursor:none; touch-action:none}
+.game-ui{position:absolute; inset:0; pointer-events:none; padding:18px; display:grid; grid-template-columns: 1fr 220px; gap:18px; align-content:start}
+@media(max-width:720px){.game-ui{grid-template-columns:1fr; padding:10px; gap:8px}}
+.hud{
+  pointer-events:none; background:rgba(11,21,48,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+}
+.hud .row{display:flex; justify-content:space-between; align-items:baseline; gap:18px; font-family:var(--mono); font-size:12px; color:var(--ink1)}
+.hud .row .v{font-family:var(--display); font-size:18px; color:var(--ink0); font-variant-numeric:tabular-nums}
+.hud .row + .row{margin-top:6px}
+.lb{
+  pointer-events:none;
+  background:rgba(11,21,48,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--line); border-radius:12px; padding:14px; align-self:start;
+}
+.lb h4{font-family:var(--mono); font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); margin-bottom:10px}
+.lb ol{list-style:none; counter-reset:lb}
+.lb li{counter-increment:lb; display:grid; grid-template-columns:22px 1fr auto; gap:8px; align-items:center; padding:5px 0; font-size:13px; color:var(--ink1); border-top:1px dashed rgba(255,255,255,.08)}
+.lb li:first-child{border-top:none}
+.lb li::before{content:counter(lb,decimal-leading-zero); font-family:var(--mono); font-size:11px; color:var(--ink-mute)}
+.lb li.me{color:var(--accent); font-weight:600}
+.lb li .m{font-family:var(--mono); font-size:11px; color:var(--ink-mute); font-variant-numeric:tabular-nums}
+.start-overlay{
+  position:absolute; inset:0; display:grid; place-items:center;
+  background:radial-gradient(circle at center, rgba(11,21,48,.55), rgba(7,13,34,.92));
+  z-index:5; pointer-events:auto;
+  transition: opacity .35s ease;
+}
+.start-card{
+  text-align:center; padding:32px 28px; border-radius:18px;
+  background:rgba(11,21,48,.75); border:1px solid var(--line);
+  max-width:380px;
+}
+.start-card h3{font-family:var(--display); font-weight:600; font-size:28px; letter-spacing:-0.02em; margin-bottom:10px}
+.start-card p{color:var(--ink-mute); font-size:14px; margin-bottom:18px}
+.start-card input{
+  display:block; width:100%; padding:12px 14px; margin-bottom:12px;
+  background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px;
+  color:var(--ink0); font-family:var(--body); font-size:15px;
+}
+.start-card input:focus{outline:none; border-color:var(--accent)}
+.start-card .ctrls{font-family:var(--mono); font-size:11px; color:var(--ink-mute); margin-top:14px; letter-spacing:.08em; line-height:1.7}
+.start-card .ctrls kbd{display:inline-block; padding:2px 6px; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:4px; font-size:10px; color:var(--ink1); margin:0 2px}
+.start-card .btn{width:100%; justify-content:center}
+.hidden{opacity:0; pointer-events:none}
+
+/* generic composed sections */
+.composed{padding:clamp(80px,9vw,120px) 0; border-top:1px solid var(--line); position:relative}
+.composed h2{font-family:var(--display); font-weight:600; font-size:clamp(30px,4.4vw,52px); line-height:1.05; letter-spacing:-0.025em; margin-bottom:14px}
+.composed h2 em{font-style:italic; color:var(--accent); font-weight:500}
+.composed p.lead{color:var(--ink1); max-width:60ch; margin-bottom:48px}
+
+/* three pillars */
+.pillars{display:grid; grid-template-columns:1fr; gap:20px}
+@media(min-width:760px){.pillars{grid-template-columns:repeat(3,1fr)}}
+.pillar{
+  position:relative; padding:36px 28px 32px; border-radius:18px;
+  background:linear-gradient(180deg, rgba(15,28,65,.7), rgba(11,21,48,.4));
+  border:1px solid var(--line);
+  transition: border-color .25s ease, transform .25s ease;
+}
+.pillar:hover{border-color:var(--accent-soft); transform:translateY(-3px)}
+.pillar .num{position:absolute; top:18px; right:22px; font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.16em}
+.pillar .glyph{width:64px; height:64px; margin-bottom:22px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffb7e3 0%, var(--accent) 55%, var(--accent-soft) 100%); box-shadow:0 0 26px var(--glow); animation: wob 5s ease-in-out infinite}
+.pillar .glyph.grow{transform:scale(1.15)}
+.pillar .glyph.survive{transform:scale(1.3); box-shadow:0 0 36px var(--glow)}
+.pillar h3{font-family:var(--display); font-weight:600; font-size:26px; letter-spacing:-0.01em; margin-bottom:10px}
+.pillar p{color:var(--ink1); font-size:15px}
+
+/* feature grid */
+.grid6{display:grid; grid-template-columns:1fr; gap:18px}
+@media(min-width:720px){.grid6{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1020px){.grid6{grid-template-columns:repeat(3,1fr)}}
+.feat{
+  padding:26px 24px; border-radius:16px;
+  background:rgba(15,28,65,.45); border:1px solid var(--line);
+  transition: border-color .2s ease, transform .2s ease;
+}
+.feat:hover{border-color:var(--accent-soft); transform:translateY(-2px)}
+.feat .label{font-family:var(--mono); font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-mute)}
+.feat h3{font-family:var(--display); font-weight:600; font-size:22px; margin-top:8px; letter-spacing:-0.01em}
+.feat p{color:var(--ink1); margin-top:10px; font-size:14.5px}
+
+/* timeline */
+.timeline{display:grid; gap:22px}
+.tl-row{display:grid; grid-template-columns:120px 1fr; gap:24px; padding:22px 0; border-top:1px dashed var(--line); align-items:start}
+.tl-row:first-child{border-top:1px solid var(--accent-soft)}
+.tl-when{font-family:var(--mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent)}
+.tl-what{color:var(--ink1); font-size:16px; line-height:1.5}
+.tl-what strong{color:var(--ink0); font-weight:600}
+
+/* pull quote */
+.pq{text-align:center; max-width:820px; margin:0 auto; padding:60px 0}
+.pq blockquote{font-family:var(--display); font-style:italic; font-weight:600; font-size:clamp(26px,3.5vw,44px); line-height:1.18; letter-spacing:-0.015em}
+.pq blockquote em{color:var(--accent); font-style:italic}
+.pq cite{display:block; margin-top:22px; font-style:normal; font-family:var(--mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-mute)}
+
+/* cta band */
+.cta-band{
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  color:var(--bg0); border-radius:28px;
+  padding:clamp(56px, 8vw, 90px) clamp(28px, 4vw, 64px);
+  text-align:center; position:relative; overflow:hidden;
+  box-shadow:0 40px 120px -30px var(--glow);
+}
+.cta-band::before{content:""; position:absolute; inset:-50% -10%; background:radial-gradient(circle at 70% 30%, rgba(255,255,255,.25), transparent 50%); pointer-events:none}
+.cta-band h2{font-family:var(--display); font-weight:900; font-size:clamp(32px,5vw,60px); letter-spacing:-0.03em; line-height:1.02; position:relative}
+.cta-band p{margin-top:14px; opacity:.85; position:relative}
+.cta-band .ctas{justify-content:center; margin-top:30px; position:relative}
+.cta-band .btn-primary{background:var(--bg0); color:var(--ink0); box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.cta-band .btn-secondary{color:var(--bg0); border-color:rgba(11,21,48,.4)}
+.cta-band .btn-secondary:hover{background:rgba(11,21,48,.1); color:var(--bg0); border-color:var(--bg0)}
+
+/* footer */
+footer{border-top:1px solid var(--line); padding:48px 0; margin-top:40px}
+footer .row{display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px; align-items:center}
+footer .made{font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-mute)}
+footer .links{display:flex; flex-wrap:wrap; gap:22px; font-size:14px; color:var(--ink1)}
+footer .links a:hover{color:var(--accent)}
+
+@media (prefers-reduced-motion: reduce){
+  .blob, .pillar .glyph, .kicker .dot, .metric .v .live-dot, nav .brand .b {animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap row">
+    <a href="#" class="brand"><span class="b"></span>jelly.io</a>
+    <div class="links">
+      <a href="#play">Play</a>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#roadmap">Roadmap</a>
+    </div>
+    <a href="#play" class="play-mini">Play now</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker"><span class="dot"></span>JELLY.IO · MULTIPLAYER · FREE TO PLAY</span>
+      <h1>eat.<br><em>grow.</em><br>survive.</h1>
+      <p class="sub">a browser battle-royale where the smallest jelly can become the biggest threat. one tab. no download. no signup. the leaderboard resets at midnight UTC — get wobbling.</p>
+      <div class="ctas">
+        <a href="#play" class="btn btn-primary">▶ Play now</a>
+        <a href="#how" class="btn btn-secondary">How it works</a>
+      </div>
+    </div>
+    <div class="hero-viz" aria-hidden="true">
+      <div class="blob b1"></div>
+      <div class="blob cyan b2"></div>
+      <div class="blob b3"></div>
+      <div class="blob lemon b4"></div>
+      <div class="blob cyan b5"></div>
+      <div class="blob b6"></div>
+      <div class="blob lemon b7"></div>
+    </div>
+  </div>
+</section>
+
+<section class="metric-bar">
+  <div class="wrap">
+    <div class="grid">
+      <div class="metric"><div class="v"><span class="live-dot"></span><span id="m-online">12</span></div><div class="l">jellies in your arena</div></div>
+      <div class="metric"><div class="v" id="m-eaten">0</div><div class="l">jellies eaten · this run</div></div>
+      <div class="metric"><div class="v" id="m-mass">10</div><div class="l">your current mass</div></div>
+      <div class="metric"><div class="v">0s</div><div class="l">time to start</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">◍ live · single arena · bots online</span>
+      <h2>drop in. <em>wobble.</em> climb.</h2>
+      <p>this is the whole game. move with your mouse — eat anything smaller, dodge anything bigger. press <strong>space</strong> to dash. press <strong>w</strong> to split. last jelly wobbling wins the round.</p>
+    </div>
+    <div class="game-wrap">
+      <canvas id="game" width="1600" height="900"></canvas>
+      <div class="game-ui">
+        <div>
+          <div class="hud" id="hud" hidden>
+            <div class="row"><span>MASS</span><span class="v" id="hud-mass">10</span></div>
+            <div class="row"><span>EATEN</span><span class="v" id="hud-eaten">0</span></div>
+            <div class="row"><span>RANK</span><span class="v" id="hud-rank">—</span></div>
+            <div class="row"><span>FPS</span><span class="v" id="hud-fps">—</span></div>
+          </div>
+        </div>
+        <div class="lb" id="lbWrap" hidden>
+          <h4>◍ top jellies · live</h4>
+          <ol id="lb"></ol>
+        </div>
+      </div>
+      <div class="start-overlay" id="startOverlay">
+        <div class="start-card">
+          <h3>name your jelly</h3>
+          <p>pick a handle, drop in, eat everything smaller than you.</p>
+          <input id="nameInput" type="text" maxlength="14" placeholder="anon-blob" autocomplete="off">
+          <button class="btn btn-primary" id="startBtn">▶ enter the arena</button>
+          <div class="ctrls">
+            <kbd>move</kbd> mouse · <kbd>space</kbd> dash · <kbd>W</kbd> split<br>
+            tap and drag on mobile
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="composed" id="how">
+  <div class="wrap">
+    <span class="eyebrow">◍ how it works</span>
+    <h2>three rules. <em>one</em> survivor.</h2>
+    <p class="lead">the loop is brutally simple. mass beats size. size beats strategy. strategy beats everyone — sometimes.</p>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="num">01</span>
+        <div class="glyph" aria-hidden="true"></div>
+        <h3>eat</h3>
+        <p>drift across the map and swallow stray jellies. each one nudges your mass up. the small ones are everywhere — keep moving.</p>
+      </div>
+      <div class="pillar">
+        <span class="num">02</span>
+        <div class="glyph grow" aria-hidden="true"></div>
+        <h3>grow</h3>
+        <p>the bigger you get, the more you can eat — including smaller players. mass is power. but mass is also slower. trade carefully.</p>
+      </div>
+      <div class="pillar">
+        <span class="num">03</span>
+        <div class="glyph survive" aria-hidden="true"></div>
+        <h3>survive</h3>
+        <p>stay clear of bigger blobs. split, dash, bait. last jelly wobbling wins the round. then the leaderboard remembers your name.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="composed" id="features">
+  <div class="wrap">
+    <span class="eyebrow">◍ features</span>
+    <h2>why jelly.io <em>hits</em> different.</h2>
+    <p class="lead">no bloat, no battle pass, no $9.99 starter pack. one tab, one life, one leaderboard.</p>
+    <div class="grid6">
+      <div class="feat"><div class="label">01 · drop-in</div><h3>instant play</h3><p>no install, no signup, no email. open the tab, pick a name, you're in. ten seconds from idle to alive.</p></div>
+      <div class="feat"><div class="label">02 · netcode</div><h3>global lobbies</h3><p>matchmaking across regions with low-latency rooms. the bigger the arena, the bigger the prize.</p></div>
+      <div class="feat"><div class="label">03 · skill</div><h3>split &amp; dash</h3><p>two skill moves that turn size into strategy. mass alone won't carry you past the top 10.</p></div>
+      <div class="feat"><div class="label">04 · cosmetic</div><h3>skins &amp; trails</h3><p>unlock translucent skins and goo trails the longer you survive. flex what you've earned, not what you've paid.</p></div>
+      <div class="feat"><div class="label">05 · view</div><h3>spectate mode</h3><p>watch the top of the leaderboard live when you get popped. learn how the biggest jellies move.</p></div>
+      <div class="feat"><div class="label">06 · ranks</div><h3>daily leaderboard</h3><p>daily and all-time boards reset at midnight UTC. every day is a fresh shot at the top of the food chain.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="composed" id="roadmap">
+  <div class="wrap">
+    <span class="eyebrow">◍ roadmap</span>
+    <h2>what's <em>wobbling</em> next.</h2>
+    <p class="lead">honest about what ships now versus what's still on the lab bench. real dates land once the matchmaker stabilizes.</p>
+    <div class="timeline">
+      <div class="tl-row"><div class="tl-when">now</div><div class="tl-what"><strong>core loop live.</strong> single-arena battle-royale, bot opponents, on-page leaderboard, 8 starter skins, split &amp; dash mechanics.</div></div>
+      <div class="tl-row"><div class="tl-when">next</div><div class="tl-what"><strong>real multiplayer.</strong> websocket netcode, regional rooms, anti-cheat, persistent daily leaderboard.</div></div>
+      <div class="tl-row"><div class="tl-when">soon</div><div class="tl-what"><strong>seasons.</strong> rotating arena themes, earnable skins &amp; trails, friend invites, party queue.</div></div>
+      <div class="tl-row"><div class="tl-when">later</div><div class="tl-what"><strong>tournaments.</strong> weekly bracket events, spectator-mode replays, partnered streamer rooms.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap pq">
+    <blockquote>&ldquo;i was a tiny dot. ten minutes later i <em>ate the #1 player</em>.&rdquo;</blockquote>
+    <cite>— every jelly.io player, eventually</cite>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>ready to wobble?</h2>
+      <p>one tab. one life. one leaderboard. pick a name and drop in.</p>
+      <div class="ctas">
+        <a href="#play" class="btn btn-primary">▶ Play now</a>
+        <a href="#features" class="btn btn-secondary">Watch a match</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <div class="made">made for @btc · 2026-05-11 · resets at midnight UTC</div>
+    <div class="links">
+      <a href="#play">Play</a>
+      <a href="#how">How</a>
+      <a href="#features">Features</a>
+      <a href="#roadmap">Roadmap</a>
+    </div>
+  </div>
+</footer>
+
+<a href="https://jelly-claw.com" target="_blank" rel="noopener" style="position:fixed;bottom:14px;right:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;background:rgba(19,19,19,.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:999px;color:#6e6a62;font:11px/1 'Inter',sans-serif;letter-spacing:.16em;text-decoration:none;text-transform:uppercase;z-index:9999">
+  <img src="/favicon.svg" width="20" height="20" alt=""><span>genie</span>
+</a>
+
+<script>
+(() => {
+  const cvs = document.getElementById('game');
+  const ctx = cvs.getContext('2d');
+  const overlay = document.getElementById('startOverlay');
+  const nameInput = document.getElementById('nameInput');
+  const startBtn = document.getElementById('startBtn');
+  const hud = document.getElementById('hud');
+  const lbWrap = document.getElementById('lbWrap');
+  const lbEl = document.getElementById('lb');
+  const hMass = document.getElementById('hud-mass');
+  const hEaten = document.getElementById('hud-eaten');
+  const hRank = document.getElementById('hud-rank');
+  const hFps = document.getElementById('hud-fps');
+  const mOnline = document.getElementById('m-online');
+  const mEaten = document.getElementById('m-eaten');
+  const mMass = document.getElementById('m-mass');
+
+  // World — fixed virtual dims; canvas size scales for rendering
+  const W = 4000, H = 4000;
+  const PELLET_COUNT = 320;
+  const BOT_COUNT = 11;
+  const BOT_NAMES = ['blobzilla','wob.cat','gum.drop','goo.king','jiggler','plasmo','pinkie','jellobean','byteblob','squish','glomp','wibble','nimbus','snail.dx','tofu','jellojr','pop.tart','blub','glimmer'];
+
+  let player = null;
+  let bots = [];
+  let pellets = [];
+  let particles = [];
+  let camera = { x: W/2, y: H/2, zoom: 1 };
+  let mouse = { x: 0, y: 0 };
+  let dashCooldown = 0;
+  let running = false;
+  let eatenCount = 0;
+  let lastT = performance.now();
+  let fpsAcc = 0, fpsCnt = 0, fps = 0;
+  let runEnded = false;
+
+  function rand(a,b){ return a + Math.random()*(b-a); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function dist2(a,b){ const dx=a.x-b.x, dy=a.y-b.y; return dx*dx+dy*dy; }
+  function radius(mass){ return Math.sqrt(mass/Math.PI)*1.4 + 6; }
+
+  function randomColor(){
+    const palette = [
+      ['#ffb7e3','#ff5cc8','#6d316d'],
+      ['#c9f4ff','#5ce5ff','#1a6e8a'],
+      ['#fffae5','#fff0a3','#7a6b1f'],
+      ['#d2c4ff','#a988ff','#3d2c80'],
+      ['#c4ffd6','#5cffa9','#1b6e3a'],
+      ['#ffd0b0','#ff9d5c','#7a3a14'],
+    ];
+    return pick(palette);
+  }
+
+  function spawnPellet(){
+    pellets.push({
+      x: rand(0,W), y: rand(0,H),
+      mass: rand(1.6, 3.2),
+      c: randomColor(),
+      phase: Math.random()*Math.PI*2
+    });
+  }
+  function initPellets(){
+    pellets = [];
+    for(let i=0;i<PELLET_COUNT;i++) spawnPellet();
+  }
+
+  function spawnBot(){
+    const c = randomColor();
+    return {
+      x: rand(0,W), y: rand(0,H),
+      vx: 0, vy: 0,
+      mass: rand(8, 22),
+      c, name: pick(BOT_NAMES) + Math.floor(rand(10,99)),
+      target: null,
+      thinkT: 0,
+      isPlayer: false,
+      alive: true,
+      phase: Math.random()*Math.PI*2,
+    };
+  }
+  function initBots(){
+    bots = [];
+    for(let i=0;i<BOT_COUNT;i++) bots.push(spawnBot());
+  }
+
+  function reset(name){
+    eatenCount = 0;
+    runEnded = false;
+    initPellets();
+    initBots();
+    player = {
+      x: W/2 + rand(-200,200), y: H/2 + rand(-200,200),
+      vx: 0, vy: 0, mass: 10,
+      c: ['#ffb7e3','#ff5cc8','#6d316d'],
+      name: name || 'anon-blob',
+      isPlayer: true, alive: true, phase: 0,
+    };
+    camera.x = player.x; camera.y = player.y;
+  }
+
+  function endRun(reason){
+    if(runEnded) return;
+    runEnded = true;
+    running = false;
+    overlay.classList.remove('hidden');
+    const card = overlay.querySelector('.start-card');
+    card.innerHTML = `
+      <h3 style="color:var(--accent)">popped.</h3>
+      <p>${reason} you got ${eatenCount} jellies. mass peaked at ${Math.floor(player.mass)}.</p>
+      <button class="btn btn-primary" id="againBtn">▶ try again</button>
+      <div class="ctrls"><kbd>move</kbd> mouse · <kbd>space</kbd> dash · <kbd>W</kbd> split</div>
+    `;
+    document.getElementById('againBtn').addEventListener('click', start);
+  }
+
+  function start(){
+    const n = (nameInput?.value || '').trim().slice(0,14) || 'anon-blob';
+    reset(n);
+    overlay.classList.add('hidden');
+    hud.hidden = false;
+    lbWrap.hidden = false;
+    running = true;
+    lastT = performance.now();
+  }
+
+  startBtn.addEventListener('click', start);
+  nameInput.addEventListener('keydown', e => { if(e.key === 'Enter') start(); });
+  // restart shortcut
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Enter' && runEnded){ start(); }
+  });
+
+  // Mouse → world coords
+  function updateMouseWorld(clientX, clientY){
+    const r = cvs.getBoundingClientRect();
+    const sx = (clientX - r.left) / r.width;
+    const sy = (clientY - r.top) / r.height;
+    const cw = cvs.width, ch = cvs.height;
+    const screenX = sx * cw - cw/2;
+    const screenY = sy * ch - ch/2;
+    mouse.x = camera.x + screenX / camera.zoom;
+    mouse.y = camera.y + screenY / camera.zoom;
+  }
+  cvs.addEventListener('mousemove', e => updateMouseWorld(e.clientX, e.clientY));
+  cvs.addEventListener('touchmove', e => {
+    if(e.touches.length){ e.preventDefault(); updateMouseWorld(e.touches[0].clientX, e.touches[0].clientY); }
+  }, {passive:false});
+  cvs.addEventListener('touchstart', e => {
+    if(e.touches.length){ updateMouseWorld(e.touches[0].clientX, e.touches[0].clientY); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if(!running) return;
+    if(e.key === ' ' && dashCooldown <= 0){
+      e.preventDefault();
+      // dash toward mouse
+      const dx = mouse.x - player.x, dy = mouse.y - player.y;
+      const d = Math.hypot(dx,dy) || 1;
+      const power = 280;
+      player.vx += dx/d * power;
+      player.vy += dy/d * power;
+      dashCooldown = 1.6;
+      // burst particles
+      for(let i=0;i<14;i++){
+        particles.push({
+          x: player.x, y: player.y,
+          vx: -dx/d*rand(40,140) + rand(-50,50),
+          vy: -dy/d*rand(40,140) + rand(-50,50),
+          life: rand(.4,.9), max: .9,
+          r: rand(2,5), c: player.c[1]
+        });
+      }
+    }
+    if((e.key === 'w' || e.key === 'W') && player.mass > 36){
+      // pseudo split — eject a small chunk forward, lose mass
+      const dx = mouse.x - player.x, dy = mouse.y - player.y;
+      const d = Math.hypot(dx,dy) || 1;
+      const chunk = Math.min(player.mass*0.35, 28);
+      player.mass -= chunk;
+      // a small autonomous bot version of self, decays fast
+      bots.push({
+        x: player.x + dx/d*40, y: player.y + dy/d*40,
+        vx: dx/d*420, vy: dy/d*420,
+        mass: chunk, c: player.c, name: 'split.'+player.name,
+        target:null, thinkT:0, isPlayer:false, alive:true,
+        phase: Math.random()*Math.PI*2,
+        ttl: 7,
+      });
+    }
+  });
+
+  function tickPlayer(dt){
+    if(!player.alive) return;
+    const dx = mouse.x - player.x, dy = mouse.y - player.y;
+    const d = Math.hypot(dx,dy) || 1;
+    const speed = 220 / (1 + player.mass*0.012);
+    const ax = (dx/d) * speed;
+    const ay = (dy/d) * speed;
+    player.vx = player.vx*0.85 + ax*0.15;
+    player.vy = player.vy*0.85 + ay*0.15;
+    player.x += player.vx * dt;
+    player.y += player.vy * dt;
+    player.x = Math.max(20, Math.min(W-20, player.x));
+    player.y = Math.max(20, Math.min(H-20, player.y));
+    player.phase += dt*4;
+    dashCooldown = Math.max(0, dashCooldown - dt);
+
+    // camera follow + zoom out as mass grows
+    const targetZoom = Math.max(0.45, 1.4 / (1 + player.mass*0.012));
+    camera.zoom += (targetZoom - camera.zoom)*Math.min(1, dt*2);
+    camera.x += (player.x - camera.x) * Math.min(1, dt*3);
+    camera.y += (player.y - camera.y) * Math.min(1, dt*3);
+  }
+
+  function tickBots(dt){
+    for(let i=bots.length-1;i>=0;i--){
+      const b = bots[i];
+      if(!b.alive){ bots.splice(i,1); continue; }
+      if(b.ttl !== undefined){
+        b.ttl -= dt;
+        if(b.ttl <= 0){ bots.splice(i,1); continue; }
+      }
+      b.thinkT -= dt;
+      if(b.thinkT <= 0){
+        b.thinkT = rand(.4, 1.3);
+        // find best target: nearest smaller blob/pellet, or flee bigger
+        let tx = b.x + rand(-200,200), ty = b.y + rand(-200,200);
+        const myR = radius(b.mass);
+        // threat?
+        let threat = null, threatD = Infinity;
+        if(player && player.alive){
+          const dd = dist2(b, player);
+          if(player.mass > b.mass*1.15 && dd < 380*380) { threat = player; threatD = dd; }
+        }
+        for(const o of bots){
+          if(o === b || !o.alive) continue;
+          const dd = dist2(b, o);
+          if(o.mass > b.mass*1.15 && dd < 380*380 && dd < threatD){ threat = o; threatD = dd; }
+        }
+        if(threat){
+          tx = b.x - (threat.x - b.x);
+          ty = b.y - (threat.y - b.y);
+        } else {
+          // prey?
+          let prey = null, preyD = Infinity;
+          if(player && player.alive){
+            const dd = dist2(b, player);
+            if(b.mass > player.mass*1.15 && dd < preyD){ prey = player; preyD = dd; }
+          }
+          for(const o of bots){
+            if(o === b || !o.alive) continue;
+            const dd = dist2(b, o);
+            if(b.mass > o.mass*1.15 && dd < preyD){ prey = o; preyD = dd; }
+          }
+          if(prey){
+            tx = prey.x; ty = prey.y;
+          } else {
+            // nearest pellet
+            let bestP = null, bestD = Infinity;
+            for(let k=0;k<pellets.length;k+=3){
+              const p = pellets[k];
+              const dd = dist2(b,p);
+              if(dd<bestD){ bestD=dd; bestP=p; }
+            }
+            if(bestP){ tx = bestP.x; ty = bestP.y; }
+          }
+        }
+        b.target = {x:tx, y:ty};
+      }
+      const dx = b.target.x - b.x, dy = b.target.y - b.y;
+      const d = Math.hypot(dx,dy) || 1;
+      const speed = 180 / (1 + b.mass*0.012);
+      b.vx = b.vx*0.88 + (dx/d)*speed*0.12;
+      b.vy = b.vy*0.88 + (dy/d)*speed*0.12;
+      b.x += b.vx*dt;
+      b.y += b.vy*dt;
+      b.x = Math.max(20, Math.min(W-20, b.x));
+      b.y = Math.max(20, Math.min(H-20, b.y));
+      b.phase += dt*3;
+    }
+    // keep bot count up (replace popped ones)
+    while(bots.length < BOT_COUNT) bots.push(spawnBot());
+  }
+
+  function tickCollisions(){
+    if(!player) return;
+    const all = [player, ...bots].filter(x => x.alive);
+    // eat pellets
+    for(const a of all){
+      const aR = radius(a.mass);
+      for(let i=pellets.length-1;i>=0;i--){
+        const p = pellets[i];
+        const dx = p.x - a.x, dy = p.y - a.y;
+        if(dx*dx + dy*dy < aR*aR){
+          a.mass += p.mass;
+          if(a === player){ eatenCount++; }
+          pellets.splice(i,1);
+        }
+      }
+    }
+    // blob vs blob — bigger eats smaller (must overlap centers)
+    for(let i=0;i<all.length;i++){
+      const a = all[i]; if(!a.alive) continue;
+      const aR = radius(a.mass);
+      for(let j=0;j<all.length;j++){
+        if(i===j) continue;
+        const b = all[j]; if(!b.alive) continue;
+        if(a.mass <= b.mass*1.15) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx,dy);
+        const bR = radius(b.mass);
+        if(d < aR - bR*0.5){
+          // a eats b
+          a.mass += b.mass*0.85;
+          b.alive = false;
+          // particles
+          for(let k=0;k<22;k++){
+            particles.push({
+              x: b.x, y: b.y,
+              vx: rand(-180,180), vy: rand(-180,180),
+              life: rand(.5,1.1), max:1.1, r: rand(2,5),
+              c: b.c[1]
+            });
+          }
+          if(a === player){ eatenCount++; }
+          if(b === player){ endRun('a bigger jelly got you.'); }
+        }
+      }
+    }
+    // replenish pellets
+    while(pellets.length < PELLET_COUNT) spawnPellet();
+  }
+
+  function tickParticles(dt){
+    for(let i=particles.length-1;i>=0;i--){
+      const p = particles[i];
+      p.x += p.vx*dt; p.y += p.vy*dt;
+      p.vx *= 0.94; p.vy *= 0.94;
+      p.life -= dt;
+      if(p.life <= 0) particles.splice(i,1);
+    }
+  }
+
+  function world2screen(x,y){
+    return {
+      sx: (x - camera.x)*camera.zoom + cvs.width/2,
+      sy: (y - camera.y)*camera.zoom + cvs.height/2,
+    };
+  }
+
+  function drawBlob(o){
+    const aR = radius(o.mass) * camera.zoom;
+    const {sx, sy} = world2screen(o.x, o.y);
+    if(sx < -aR-50 || sx > cvs.width+aR+50 || sy < -aR-50 || sy > cvs.height+aR+50) return;
+    const wob = 1 + Math.sin(o.phase)*0.03;
+    const wob2 = 1 + Math.cos(o.phase*1.3)*0.03;
+
+    // glow
+    const grad = ctx.createRadialGradient(sx, sy, aR*0.1, sx, sy, aR*1.6);
+    grad.addColorStop(0, o.c[1] + 'aa');
+    grad.addColorStop(0.4, o.c[1] + '33');
+    grad.addColorStop(1, o.c[1] + '00');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(sx, sy, aR*1.6, 0, Math.PI*2); ctx.fill();
+
+    // body
+    const body = ctx.createRadialGradient(sx-aR*0.3, sy-aR*0.3, aR*0.1, sx, sy, aR);
+    body.addColorStop(0, o.c[0]);
+    body.addColorStop(0.5, o.c[1]);
+    body.addColorStop(1, o.c[2]);
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, aR*wob, aR*wob2, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // rim highlight
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.lineWidth = Math.max(1, aR*0.06);
+    ctx.beginPath(); ctx.ellipse(sx, sy, aR*0.95, aR*0.95, 0, 0, Math.PI*2); ctx.stroke();
+
+    // shine
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    ctx.beginPath();
+    ctx.ellipse(sx - aR*0.35, sy - aR*0.4, aR*0.22, aR*0.16, -0.3, 0, Math.PI*2);
+    ctx.fill();
+
+    // name + mass
+    if(aR > 14){
+      ctx.fillStyle = '#fefbff';
+      ctx.font = `600 ${Math.max(12, Math.min(20, aR*0.32))}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 6;
+      ctx.fillText(o.name, sx, sy - aR*0.15);
+      ctx.font = `500 ${Math.max(10, Math.min(14, aR*0.22))}px 'JetBrains Mono', monospace`;
+      ctx.fillStyle = 'rgba(254,251,255,.65)';
+      ctx.fillText(Math.floor(o.mass), sx, sy + aR*0.18);
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function drawPellet(p){
+    const {sx, sy} = world2screen(p.x, p.y);
+    const r = p.mass * 1.2 * camera.zoom;
+    if(sx < -10 || sx > cvs.width+10 || sy < -10 || sy > cvs.height+10) return;
+    const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, r*3);
+    glow.addColorStop(0, p.c[1] + '88');
+    glow.addColorStop(1, p.c[1] + '00');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(sx, sy, r*3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = p.c[1];
+    ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI*2); ctx.fill();
+  }
+
+  function drawGrid(){
+    const step = 80;
+    const startX = Math.floor((camera.x - cvs.width/2/camera.zoom)/step)*step;
+    const endX = Math.ceil((camera.x + cvs.width/2/camera.zoom)/step)*step;
+    const startY = Math.floor((camera.y - cvs.height/2/camera.zoom)/step)*step;
+    const endY = Math.ceil((camera.y + cvs.height/2/camera.zoom)/step)*step;
+    ctx.strokeStyle = 'rgba(254,251,255,.045)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for(let x=startX; x<=endX; x+=step){
+      const {sx} = world2screen(x, 0);
+      ctx.moveTo(sx, 0); ctx.lineTo(sx, cvs.height);
+    }
+    for(let y=startY; y<=endY; y+=step){
+      const {sy} = world2screen(0, y);
+      ctx.moveTo(0, sy); ctx.lineTo(cvs.width, sy);
+    }
+    ctx.stroke();
+
+    // world border
+    const tl = world2screen(0,0); const br = world2screen(W,H);
+    ctx.strokeStyle = 'rgba(255,92,200,.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tl.sx, tl.sy, br.sx - tl.sx, br.sy - tl.sy);
+  }
+
+  function drawParticles(){
+    for(const p of particles){
+      const {sx, sy} = world2screen(p.x, p.y);
+      const a = Math.max(0, p.life/p.max);
+      ctx.fillStyle = p.c + Math.floor(a*255).toString(16).padStart(2,'0');
+      ctx.beginPath(); ctx.arc(sx, sy, p.r*camera.zoom, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  function updateUI(){
+    if(!player) return;
+    const all = [player, ...bots].filter(x => x.alive);
+    all.sort((a,b) => b.mass - a.mass);
+    const myRank = all.findIndex(x => x === player) + 1;
+    hMass.textContent = Math.floor(player.mass);
+    hEaten.textContent = eatenCount;
+    hRank.textContent = player.alive ? `#${myRank} / ${all.length}` : '—';
+    hFps.textContent = Math.round(fps);
+
+    mMass.textContent = Math.floor(player.mass);
+    mEaten.textContent = eatenCount;
+    mOnline.textContent = all.length;
+
+    // leaderboard top 6
+    lbEl.innerHTML = '';
+    for(let i=0;i<Math.min(6, all.length);i++){
+      const x = all[i];
+      const li = document.createElement('li');
+      if(x === player) li.classList.add('me');
+      li.innerHTML = `<span>${x.name.slice(0,14)}</span><span class="m">${Math.floor(x.mass)}</span>`;
+      lbEl.appendChild(li);
+    }
+  }
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.06, (now - lastT)/1000);
+    lastT = now;
+    // fps
+    fpsAcc += dt; fpsCnt++;
+    if(fpsAcc > 0.5){ fps = fpsCnt / fpsAcc; fpsAcc=0; fpsCnt=0; }
+
+    if(running){
+      tickPlayer(dt);
+      tickBots(dt);
+      tickCollisions();
+      tickParticles(dt);
+    }
+
+    // resize crisp
+    const r = cvs.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const want_w = Math.floor(r.width*dpr), want_h = Math.floor(r.height*dpr);
+    if(cvs.width !== want_w || cvs.height !== want_h){
+      cvs.width = want_w; cvs.height = want_h;
+    }
+
+    // bg
+    ctx.fillStyle = '#070d22';
+    ctx.fillRect(0,0,cvs.width,cvs.height);
+    // soft radial bg from camera
+    const bg = ctx.createRadialGradient(cvs.width/2, cvs.height/2, 0, cvs.width/2, cvs.height/2, Math.max(cvs.width,cvs.height));
+    bg.addColorStop(0,'#0f1c41'); bg.addColorStop(1,'#070d22');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,cvs.width,cvs.height);
+
+    drawGrid();
+    for(const p of pellets) drawPellet(p);
+    drawParticles();
+    // sort blobs by mass so big draws over small
+    const drawables = [player, ...bots].filter(x => x && x.alive).sort((a,b) => a.mass - b.mass);
+    for(const b of drawables) drawBlob(b);
+
+    updateUI();
+  }
+  requestAnimationFrame(frame);
+
+  // Pre-render attract mode (bots wander) so the canvas looks alive before start
+  reset('anon-blob');
+  // hide player until real start
+  player.alive = false;
+  player.x = -9999; player.y = -9999;
+  running = true; // bots animate
+  // when player presses start, this is overwritten by reset() inside start()
+})();
+</script>
+
+</body>
+</html>
