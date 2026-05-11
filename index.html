@@ -723,6 +723,7 @@ footer .links a:hover{color:var(--accent)}
         }
         b.target = {x:tx, y:ty};
       }
+      if(!b.target){ b.target = {x: b.x + rand(-200,200), y: b.y + rand(-200,200)}; }
       const dx = b.target.x - b.x, dy = b.target.y - b.y;
       const d = Math.hypot(dx,dy) || 1;
       const speed = 180 / (1 + b.mass*0.012);

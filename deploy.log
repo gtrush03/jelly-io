@@ -1,0 +1,52 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+The "--name" option is deprecated (https://vercel.link/name-flag)
+Loading scopes…
+Searching for existing projects…
+> No framework detected. Default Project Settings:
+
+- Build Command: `npm run vercel-build` or `npm run build`
+- Development Command: None
+- Install Command: `yarn install`, `pnpm install`, `npm install`, or `bun install`
+- Output Directory: `public` if it exists, or `.`
+Linked to george-the-gs-projects/genie-btc-jelly-io (created .vercel and added it to .gitignore)
+> Connecting GitHub repository: https://github.com/gtrush03/jelly-io
+> Connected
+Deploying george-the-gs-projects/genie-btc-jelly-io
+Uploading [--------------------] (0.0B/43.8KB)
+Uploading [=======-------------] (16.0KB/43.8KB)
+Uploading [==============------] (32.7KB/43.8KB)
+Uploading [====================] (43.8KB/43.8KB)
+Inspect: https://vercel.com/george-the-gs-projects/genie-btc-jelly-io/64J75jHHonknbgLTcbA7E4Jh8LYB [2s]
+Production: https://genie-btc-jelly-3t043ckv0-george-the-gs-projects.vercel.app [2s]
+Building...
+Building...
+Building: Running build in Washington, D.C., USA (East) – iad1
+Building: Build machine configuration: 4 cores, 8 GB
+Building: Retrieving list of deployment files...
+Building: Previous build caches not available.
+Building: Downloading 3 deployment files...
+[2K[1A[2K[GProduction: https://genie-btc-jelly-3t043ckv0-george-the-gs-projects.vercel.app [7s]
+Completing...
+Aliased: https://genie-btc-jelly-io.vercel.app [7s]
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_64J75jHHonknbgLTcbA7E4Jh8LYB",
+    "url": "https://genie-btc-jelly-3t043ckv0-george-the-gs-projects.vercel.app",
+    "inspectorUrl": "https://vercel.com/george-the-gs-projects/genie-btc-jelly-io/64J75jHHonknbgLTcbA7E4Jh8LYB",
+    "readyState": "READY",
+    "target": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_64J75jHHonknbgLTcbA7E4Jh8LYB"
+  },
+  "message": "Deployment genie-btc-jelly-3t043ckv0-george-the-gs-projects.vercel.app ready.",
+  "next": [
+    {
+      "command": "vercel inspect genie-btc-jelly-3t043ckv0-george-the-gs-projects.vercel.app --scope george-the-gs-projects",
+      "when": "Inspect deployment"
+    },
+    {
+      "command": "vercel deploy --prod --scope george-the-gs-projects",
+      "when": "Promote to production"
+    }
+  ]
+}
