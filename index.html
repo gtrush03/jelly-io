@@ -146,7 +146,7 @@ h1 em{font-style:italic; color:var(--accent); font-weight:600; text-shadow:0 0 2
   background:#070d22;
   border:1px solid var(--line); box-shadow:0 30px 100px -30px rgba(0,0,0,.6), inset 0 0 80px rgba(255,92,200,.05);
 }
-#game{display:block; width:100%; height:auto; aspect-ratio:16/9; cursor:none; touch-action:none}
+#game{display:block; width:100%; height:auto; aspect-ratio:16/9; cursor:crosshair; touch-action:none}
 .game-ui{position:absolute; inset:0; pointer-events:none; padding:18px; display:grid; grid-template-columns: 1fr 220px; gap:18px; align-content:start}
 @media(max-width:720px){.game-ui{grid-template-columns:1fr; padding:10px; gap:8px}}
 .hud{
@@ -282,18 +282,18 @@ footer .links a:hover{color:var(--accent)}
       <a href="#features">Features</a>
       <a href="#roadmap">Roadmap</a>
     </div>
-    <a href="#play" class="play-mini">Play now</a>
+    <a href="#play" class="play-mini">Play free</a>
   </div>
 </nav>
 
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="kicker"><span class="dot"></span>JELLY.IO · MULTIPLAYER · FREE TO PLAY</span>
+      <span class="kicker"><span class="dot"></span>JELLY.IO · 100% FREE · NO SIGNUP · NO ADS</span>
       <h1>eat.<br><em>grow.</em><br>survive.</h1>
       <p class="sub">a browser battle-royale where the smallest jelly can become the biggest threat. one tab. no download. no signup. the leaderboard resets at midnight UTC — get wobbling.</p>
       <div class="ctas">
-        <a href="#play" class="btn btn-primary">▶ Play now</a>
+        <a href="#play" class="btn btn-primary">▶ Play free — no signup</a>
         <a href="#how" class="btn btn-secondary">How it works</a>
       </div>
     </div>
@@ -346,9 +346,9 @@ footer .links a:hover{color:var(--accent)}
       <div class="start-overlay" id="startOverlay">
         <div class="start-card">
           <h3>name your jelly</h3>
-          <p>pick a handle, drop in, eat everything smaller than you.</p>
+          <p>100% free · no signup · no install. pick a handle, drop in, eat everything smaller than you.</p>
           <input id="nameInput" type="text" maxlength="14" placeholder="anon-blob" autocomplete="off">
-          <button class="btn btn-primary" id="startBtn">▶ enter the arena</button>
+          <button class="btn btn-primary" id="startBtn">▶ play free</button>
           <div class="ctrls">
             <kbd>move</kbd> mouse · <kbd>space</kbd> dash · <kbd>W</kbd> split<br>
             tap and drag on mobile
@@ -428,10 +428,10 @@ footer .links a:hover{color:var(--accent)}
   <div class="wrap">
     <div class="cta-band">
       <h2>ready to wobble?</h2>
-      <p>one tab. one life. one leaderboard. pick a name and drop in.</p>
+      <p>100% free. no signup, no install, no ads. pick a name and drop in.</p>
       <div class="ctas">
-        <a href="#play" class="btn btn-primary">▶ Play now</a>
-        <a href="#features" class="btn btn-secondary">Watch a match</a>
+        <a href="#play" class="btn btn-primary">▶ Play free</a>
+        <a href="#features" class="btn btn-secondary">See features</a>
       </div>
     </div>
   </div>
@@ -482,13 +482,15 @@ footer .links a:hover{color:var(--accent)}
   let pellets = [];
   let particles = [];
   let camera = { x: W/2, y: H/2, zoom: 1 };
-  let mouse = { x: 0, y: 0 };
+  let mouse = { x: W/2, y: H/2 };
   let dashCooldown = 0;
   let running = false;
+  let attract = false; // bots wander before start, but no player/collisions
   let eatenCount = 0;
   let lastT = performance.now();
   let fpsAcc = 0, fpsCnt = 0, fps = 0;
   let runEnded = false;
+  let topMass = 10;
 
   function rand(a,b){ return a + Math.random()*(b-a); }
   function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
@@ -554,29 +556,59 @@ footer .links a:hover{color:var(--accent)}
     camera.x = player.x; camera.y = player.y;
   }
 
+  let lastName = '';
+
   function endRun(reason){
     if(runEnded) return;
     runEnded = true;
     running = false;
+    attract = true; // bots keep wandering in the background
+    const peakMass = Math.floor(topMass);
     overlay.classList.remove('hidden');
     const card = overlay.querySelector('.start-card');
     card.innerHTML = `
       <h3 style="color:var(--accent)">popped.</h3>
-      <p>${reason} you got ${eatenCount} jellies. mass peaked at ${Math.floor(player.mass)}.</p>
-      <button class="btn btn-primary" id="againBtn">▶ try again</button>
-      <div class="ctrls"><kbd>move</kbd> mouse · <kbd>space</kbd> dash · <kbd>W</kbd> split</div>
+      <p>${reason}<br>you ate <strong style="color:var(--ink0)">${eatenCount}</strong> jellies · peak mass <strong style="color:var(--ink0)">${peakMass}</strong></p>
+      <input id="nameInput" type="text" maxlength="14" placeholder="anon-blob" autocomplete="off" value="${(lastName||'').replace(/"/g,'&quot;')}">
+      <button class="btn btn-primary" id="startBtn">▶ play again — free</button>
+      <div class="ctrls"><kbd>move</kbd> mouse · <kbd>space</kbd> dash · <kbd>W</kbd> split · <kbd>enter</kbd> restart</div>
     `;
-    document.getElementById('againBtn').addEventListener('click', start);
+    // rebind handlers to fresh DOM
+    const newInput = document.getElementById('nameInput');
+    const newBtn = document.getElementById('startBtn');
+    newBtn.addEventListener('click', start);
+    newInput.addEventListener('keydown', e => { if(e.key === 'Enter') start(); });
+    newInput.focus();
   }
 
   function start(){
-    const n = (nameInput?.value || '').trim().slice(0,14) || 'anon-blob';
+    const inp = document.getElementById('nameInput');
+    const n = ((inp && inp.value) || '').trim().slice(0,14) || 'anon-blob';
+    lastName = n;
     reset(n);
+    // sync mouse to player position so they don't auto-jet
+    mouse.x = player.x;
+    mouse.y = player.y;
     overlay.classList.add('hidden');
     hud.hidden = false;
     lbWrap.hidden = false;
+    // force canvas to current display size so mouse coords are right from frame 0
+    syncCanvasSize();
     running = true;
+    attract = false;
+    runEnded = false;
+    topMass = 10;
     lastT = performance.now();
+  }
+
+  function syncCanvasSize(){
+    const r = cvs.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const want_w = Math.max(1, Math.floor(r.width*dpr));
+    const want_h = Math.max(1, Math.floor(r.height*dpr));
+    if(cvs.width !== want_w || cvs.height !== want_h){
+      cvs.width = want_w; cvs.height = want_h;
+    }
   }
 
   startBtn.addEventListener('click', start);
@@ -585,6 +617,7 @@ footer .links a:hover{color:var(--accent)}
   document.addEventListener('keydown', e => {
     if(e.key === 'Enter' && runEnded){ start(); }
   });
+  window.addEventListener('resize', syncCanvasSize);
 
   // Mouse → world coords
   function updateMouseWorld(clientX, clientY){
@@ -644,6 +677,17 @@ footer .links a:hover{color:var(--accent)}
       });
     }
   });
+
+  function tickAttractCamera(dt){
+    // drift camera through the center of the bot swarm so it looks alive
+    let cx=0,cy=0,n=0;
+    for(const b of bots){ if(b.alive){ cx+=b.x; cy+=b.y; n++; } }
+    if(n>0){ cx/=n; cy/=n; } else { cx=W/2; cy=H/2; }
+    const tz = 0.55;
+    camera.zoom += (tz - camera.zoom)*Math.min(1, dt*1.5);
+    camera.x += (cx - camera.x)*Math.min(1, dt*0.8);
+    camera.y += (cy - camera.y)*Math.min(1, dt*0.8);
+  }
 
   function tickPlayer(dt){
     if(!player.alive) return;
@@ -909,14 +953,14 @@ footer .links a:hover{color:var(--accent)}
     const all = [player, ...bots].filter(x => x.alive);
     all.sort((a,b) => b.mass - a.mass);
     const myRank = all.findIndex(x => x === player) + 1;
-    hMass.textContent = Math.floor(player.mass);
+    hMass.textContent = Math.floor(player.alive ? player.mass : topMass);
     hEaten.textContent = eatenCount;
     hRank.textContent = player.alive ? `#${myRank} / ${all.length}` : '—';
     hFps.textContent = Math.round(fps);
 
-    mMass.textContent = Math.floor(player.mass);
+    mMass.textContent = Math.floor(player.alive ? player.mass : topMass);
     mEaten.textContent = eatenCount;
-    mOnline.textContent = all.length;
+    mOnline.textContent = Math.max(all.length, bots.filter(b=>b.alive).length + (player.alive?1:0));
 
     // leaderboard top 6
     lbEl.innerHTML = '';
@@ -942,15 +986,15 @@ footer .links a:hover{color:var(--accent)}
       tickBots(dt);
       tickCollisions();
       tickParticles(dt);
+      if(player && player.alive && player.mass > topMass) topMass = player.mass;
+    } else if(attract){
+      tickBots(dt);
+      tickParticles(dt);
+      tickAttractCamera(dt);
     }
 
     // resize crisp
-    const r = cvs.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const want_w = Math.floor(r.width*dpr), want_h = Math.floor(r.height*dpr);
-    if(cvs.width !== want_w || cvs.height !== want_h){
-      cvs.width = want_w; cvs.height = want_h;
-    }
+    syncCanvasSize();
 
     // bg
     ctx.fillStyle = '#070d22';
@@ -967,6 +1011,29 @@ footer .links a:hover{color:var(--accent)}
     const drawables = [player, ...bots].filter(x => x && x.alive).sort((a,b) => a.mass - b.mass);
     for(const b of drawables) drawBlob(b);
 
+    // aim reticle when playing
+    if(running && player && player.alive){
+      const {sx, sy} = world2screen(mouse.x, mouse.y);
+      ctx.strokeStyle = 'rgba(255,92,200,.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sx-14, sy); ctx.lineTo(sx-4, sy);
+      ctx.moveTo(sx+4, sy); ctx.lineTo(sx+14, sy);
+      ctx.moveTo(sx, sy-14); ctx.lineTo(sx, sy-4);
+      ctx.moveTo(sx, sy+4); ctx.lineTo(sx, sy+14);
+      ctx.stroke();
+      // dash-cooldown ring
+      if(dashCooldown > 0){
+        ctx.strokeStyle = 'rgba(255,92,200,.85)';
+        ctx.lineWidth = 2;
+        const frac = 1 - (dashCooldown/1.6);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 18, -Math.PI/2, -Math.PI/2 + frac*Math.PI*2);
+        ctx.stroke();
+      }
+    }
+
     updateUI();
   }
   requestAnimationFrame(frame);
@@ -976,7 +1043,10 @@ footer .links a:hover{color:var(--accent)}
   // hide player until real start
   player.alive = false;
   player.x = -9999; player.y = -9999;
-  running = true; // bots animate
+  attract = true; // bots animate but no player physics / collisions
+  running = false;
+  // ensure canvas is sized on first paint
+  syncCanvasSize();
   // when player presses start, this is overwritten by reset() inside start()
 })();
 </script>
