@@ -1,0 +1,45 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+Retrieving project…
+Deploying george-the-gs-projects/genie-btc-jelly-io
+Uploading [--------------------] (0.0B/51.5KB)
+Uploading [======--------------] (16.0KB/51.5KB)
+Uploading [============--------] (32.2KB/51.5KB)
+Uploading [==================--] (48.2KB/51.5KB)
+Uploading [====================] (51.5KB/51.5KB)
+Inspect: https://vercel.com/george-the-gs-projects/genie-btc-jelly-io/DEGzmEkE6PPN8eLZUAUkdt7TPfEo [2s]
+Production: https://genie-btc-jelly-6b6hj97ty-george-the-gs-projects.vercel.app [2s]
+Building...
+Building...
+Building: Running build in Washington, D.C., USA (East) – iad1
+Building: Build machine configuration: 4 cores, 8 GB
+Building: Retrieving list of deployment files...
+Building: Previous build caches not available.
+Building: Downloading 3 deployment files...
+Building: Running "vercel build"
+Building: Vercel CLI 53.3.2
+Building: Build Completed in /vercel/output [15ms]
+[2K[1A[2K[GProduction: https://genie-btc-jelly-6b6hj97ty-george-the-gs-projects.vercel.app [6s]
+Completing...
+Aliased: https://genie-btc-jelly-io.vercel.app [6s]
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_DEGzmEkE6PPN8eLZUAUkdt7TPfEo",
+    "url": "https://genie-btc-jelly-6b6hj97ty-george-the-gs-projects.vercel.app",
+    "inspectorUrl": "https://vercel.com/george-the-gs-projects/genie-btc-jelly-io/DEGzmEkE6PPN8eLZUAUkdt7TPfEo",
+    "readyState": "READY",
+    "target": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_DEGzmEkE6PPN8eLZUAUkdt7TPfEo"
+  },
+  "message": "Deployment genie-btc-jelly-6b6hj97ty-george-the-gs-projects.vercel.app ready.",
+  "next": [
+    {
+      "command": "vercel inspect genie-btc-jelly-6b6hj97ty-george-the-gs-projects.vercel.app --scope george-the-gs-projects",
+      "when": "Inspect deployment"
+    },
+    {
+      "command": "vercel deploy --prod --scope george-the-gs-projects",
+      "when": "Promote to production"
+    }
+  ]
+}
